@@ -1,0 +1,30 @@
+/* Knowledge-base article skin. The homepage has its own focused stylesheet. */
+:root {
+  --dav-paper: #f5f2ea;
+  --dav-ink: #171815;
+  --dav-muted: #6d706a;
+  --dav-line: #c9c5bb;
+  --dav-accent: #c9402f;
+}
+
+body { background: var(--dav-paper) !important; }
+#page-header { background: var(--dav-paper) !important; }
+#page-header.nav-fixed #nav { background: rgba(245, 242, 234, .92) !important; box-shadow: 0 1px 0 var(--dav-line) !important; }
+#nav, #nav a, #site-name { color: var(--dav-ink) !important; text-shadow: none !important; }
+#post, #page { border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+.layout { max-width: 1040px !important; }
+#article-container { color: var(--dav-ink); font-size: 16px; line-height: 1.9; }
+#article-container h1, #article-container h2, #article-container h3 { font-family: "Songti SC", "Noto Serif SC", Georgia, serif; letter-spacing: -.02em; }
+#article-container h2 { margin-top: 2.2em; padding-bottom: .45em; border-bottom: 1px solid var(--dav-ink); }
+#article-container h3 { margin-top: 1.9em; color: var(--dav-ink); }
+#article-container a { color: #536d7b !important; text-decoration: underline; text-decoration-color: #aeb8bc; text-underline-offset: 3px; }
+#article-container mark { padding: .06em .2em; color: inherit; background: rgba(201, 64, 47, .14) !important; }
+#article-container blockquote { margin: 1.3em 0; padding: 16px 20px; color: var(--dav-ink); border-left: 3px solid var(--dav-line); background: rgba(255,255,255,.35); }
+#article-container blockquote:has(.callout-tip) { border-left-color: var(--dav-accent); }
+#article-container blockquote:has(.callout-example) { border-left-color: #596f7d; }
+.callout-title { display: block; margin-bottom: 7px; font-weight: 700; }
+.callout-title::before { content: "◦"; margin-right: 8px; color: var(--dav-accent); }
+#article-container hr { border-color: var(--dav-line); }
+#article-container code { background: rgba(23,24,21,.06); }
+.mermaid { margin: 30px auto; padding: 24px; overflow-x: auto; background: rgba(255,255,255,.45); border: 1px solid var(--dav-line); }
+@media (max-width: 768px) { .layout { padding-inline: 12px !important; } #article-container { font-size: 15px; } }

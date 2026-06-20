@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>性能分析与调试工具 | DavLiu / 知识库</title><meta name="author" content="Ziqi Liu"><meta name="copyright" content="Ziqi Liu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#1c1c1c"><meta name="description" content="性能分析、DEBUG高质量的 log, error tracing, 和 profiling 工具。不仅仅是能搭件一个working的系统，而是有能力去从头到尾追踪每一个延迟点，把系统之间的关联和可能存在的bottleneck拆解成一系列可量化的问题，并在上线后持续做 cost&#x2F;performance profiling。 Perf1234567891011# 1. 记录程序执行数据（包">
+<meta property="og:type" content="article">
+<meta property="og:title" content="性能分析与调试工具">
+<meta property="og:url" content="https://mmc223564-cmd.github.io/2025/10/21/Perf/index.html">
+<meta property="og:site_name" content="DavLiu &#x2F; 知识库">
+<meta property="og:description" content="性能分析、DEBUG高质量的 log, error tracing, 和 profiling 工具。不仅仅是能搭件一个working的系统，而是有能力去从头到尾追踪每一个延迟点，把系统之间的关联和可能存在的bottleneck拆解成一系列可量化的问题，并在上线后持续做 cost&#x2F;performance profiling。 Perf1234567891011# 1. 记录程序执行数据（包">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg">
+<meta property="article:published_time" content="2025-10-21T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-06-20T14:00:50.679Z">
+<meta property="article:author" content="Ziqi Liu">
+<meta property="article:tag" content="性能分析">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Perf">
+<meta property="article:tag" content="GDB">
+<meta property="article:tag" content="调试">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "性能分析与调试工具",
+  "url": "https://mmc223564-cmd.github.io/2025/10/21/Perf/",
+  "image": "https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg",
+  "datePublished": "2025-10-21T02:00:00.000Z",
+  "dateModified": "2026-06-20T14:00:50.679Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Ziqi Liu",
+      "url": "https://mmc223564-cmd.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.svg"><link rel="canonical" href="https://mmc223564-cmd.github.io/2025/10/21/Perf/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.5"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"pagination":{"enable":true,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '性能分析与调试工具',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-color: #f5f2ea;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/%E5%A4%B4%E5%83%8F.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">24</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">DavLiu / 知识库</span></a><a class="nav-page-title" href="/"><span class="site-name">性能分析与调试工具</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">性能分析与调试工具</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-10-21T02:00:00.000Z" title="发表于 2025-10-21 10:00:00">2025-10-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-06-20T14:00:50.679Z" title="更新于 2026-06-20 22:00:50">2026-06-20</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="性能分析、DEBUG"><a href="#性能分析、DEBUG" class="headerlink" title="性能分析、DEBUG"></a>性能分析、DEBUG</h1><p>高质量的 log, error tracing, 和 profiling 工具。不仅仅是能搭件一个working的系统，而是有能力去<strong>从头到尾追踪每一个延迟点</strong>，把系统之间的关联和可能存在的bottleneck拆解成一系列可量化的问题，并在上线后持续做 cost&#x2F;performance profiling。</p>
+<h2 id="Perf"><a href="#Perf" class="headerlink" title="Perf"></a>Perf</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 记录程序执行数据（包含调用栈）</span></span><br><span class="line">perf record -g --call-graph=dwarf ./your_program [args]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 查看报告，可以看到具体函数的性能占比</span></span><br><span class="line">perf report</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 只关注特定函数</span></span><br><span class="line">perf report --symbol-filter=function_name</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 生成详细的调用图</span></span><br><span class="line">perf report --call-graph=graph,0.5,<span class="built_in">caller</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Perf-top"><a href="#Perf-top" class="headerlink" title="Perf top"></a>Perf top</h3><p><strong>Perf Top</strong>: 是 <code>perf</code> 工具的一部分，提供了实时查看系统或特定进程的性能热点（即消耗CPU最多的函数）。它对于快速定位哪个函数正在占用大量CPU时间特别有用。</p>
+<h3 id="Perf-火焰图"><a href="#Perf-火焰图" class="headerlink" title="Perf 火焰图"></a>Perf 火焰图</h3><p><a target="_blank" rel="noopener" href="https://github.com/brendangregg/FlameGraph">https://github.com/brendangregg/FlameGraph</a></p>
+<h3 id="perfetto-谷歌perf工具"><a href="#perfetto-谷歌perf工具" class="headerlink" title="perfetto(谷歌perf工具)"></a>perfetto(谷歌perf工具)</h3><p><a target="_blank" rel="noopener" href="https://perfetto.dev/docs/getting-started/system-tracing">https://perfetto.dev/docs/getting-started/system-tracing</a><br>需要集成在C++项目中。</p>
+<h2 id="Coredump"><a href="#Coredump" class="headerlink" title="Coredump"></a>Coredump</h2><p>程序由于各种异常或者 bug 导致在运行过程中异常退出或者中止（并且在满足一定条件下）会产生一个叫做 core 的文件。</p>
+<p>通常情况下，core 文件会包含了程序运行时的内存，寄存器状态，堆栈指针，内存管理信息还有各种函数调用堆栈信息等<br>默认的存储位置：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">cat  /proc/sys/kernel/core_pattern</span><br></pre></td></tr></table></figure>
+
+<p>使用 GDB 加载该 coredump</p>
+<p>gdb &#x2F;path&#x2F;to&#x2F;your&#x2F;program &#x2F;data&#x2F;coredump&#x2F;core.your_program_name.pid</p>
+<h3 id="如何主动生成-core-dump"><a href="#如何主动生成-core-dump" class="headerlink" title="如何主动生成 core dump"></a><strong>如何主动生成 core dump</strong></h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">gcore -o /desired/path/core_dump_filename PID</span><br><span class="line"></span><br><span class="line"><span class="comment"># 或者使用kill  -6， 但这会终止当前进程。</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">kill</span> -SIGABRT PID</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>例如，要将核心转储（core dump）文件保存到工作空间（<code>$&#123;workspaceFolder&#125;</code>）下的 <code>coredump</code> 目录，您可以按照以下步骤进行配置：</p>
+<ol>
+<li><p><strong>创建 <code>coredump</code> 目录</strong>：</p>
+<p>首先，确保在您的工作空间目录下存在一个名为 <code>coredump</code> 的目录。您可以使用以下命令创建该目录：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p <span class="variable">$&#123;workspaceFolder&#125;</span>/coredump</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>设置核心转储文件的生成路径和命名格式</strong>：</p>
+<p>核心转储文件的生成路径和命名由内核参数 <code>kernel.core_pattern</code> 控制。您可以通过以下命令将核心转储文件保存到 <code>coredump</code> 目录，并设置文件名格式：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$&#123;workspaceFolder&#125;</span>/coredump/core-%e-%p-%t&quot;</span> | <span class="built_in">sudo</span> <span class="built_in">tee</span> /proc/sys/kernel/core_pattern</span><br></pre></td></tr></table></figure></li>
+</ol>
+<p>例如，生成的核心转储文件可能命名为 <code>core-myapp-1234-1617181920</code>，表示应用程序名为 <code>myapp</code>，进程 ID 为 <code>1234</code>，时间戳为 <code>1617181920</code>。</p>
+<p><strong>请注意，此设置仅对当前会话有效</strong></p>
+<h2 id="GDB"><a href="#GDB" class="headerlink" title="GDB"></a>GDB</h2><h3 id="一些命令"><a href="#一些命令" class="headerlink" title="一些命令"></a>一些命令</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gcc -g test.c -o test.exe	<span class="comment">#-g=编译调试版 -o=输出</span></span><br><span class="line">gdb	test.exe				<span class="comment">#或者进(gdb)再file test.exe</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="查看代码"><a href="#查看代码" class="headerlink" title="查看代码"></a>查看代码</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">list n <span class="comment">#显示以第n行</span></span><br><span class="line">list main <span class="comment">#查看某函数</span></span><br><span class="line"><span class="built_in">set</span> listsize 20 <span class="comment">#修改默认显示行数</span></span><br><span class="line">list &lt;first&gt; , &lt;last&gt;#显示first到last行</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="断点"><a href="#断点" class="headerlink" title="断点"></a>断点</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#设置断点 break + 行号</span></span><br><span class="line"><span class="built_in">break</span></span><br><span class="line"><span class="comment">#清除断点 delete [breakpoints] [rang...]</span></span><br><span class="line"><span class="comment">#breakpoints为断点号 range表示断点号的范围 不指定断点号则表明删除所有的断点</span></span><br><span class="line"></span><br><span class="line">info <span class="built_in">break</span> <span class="comment">#查看断点信息(看断点号)</span></span><br><span class="line"></span><br><span class="line">delete 1   <span class="comment">#删除1号断点</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>命令缩写</th>
+<th>命令说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>file</td>
+<td>f</td>
+<td>装入要调试的文件路径</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>start</td>
+<td>st</td>
+<td>开始执行程序,在 main 函数的第一条语句前面停下来</td>
+</tr>
+<tr>
+<td>run</td>
+<td>r</td>
+<td>开始运行程序</td>
+</tr>
+<tr>
+<td>step</td>
+<td>s</td>
+<td>执行下一条语句,如果该语句为函数调用,则进入函数执行其中的第一条语句</td>
+</tr>
+<tr>
+<td>next</td>
+<td>n</td>
+<td>执行下一条语句,如果该语句为函数调用,不会进入函数内部执行(即不会一步步地调试函数内部语句)</td>
+</tr>
+<tr>
+<td>continue</td>
+<td>c</td>
+<td>继续程序的运行,直到遇到下一个断点</td>
+</tr>
+</tbody></table>
+<h3 id="观察变量"><a href="#观察变量" class="headerlink" title="观察变量"></a><strong>观察变量</strong></h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">watch                 监视变量值的变化</span><br><span class="line">display         disp  跟踪查看某个变量,每次停下来都显示它的值</span><br><span class="line"><span class="built_in">print</span>           p     打印内部变量值</span><br><span class="line"><span class="built_in">set</span> var name=v        设置变量的值</span><br></pre></td></tr></table></figure>
+
+<h3 id="观察内存"><a href="#观察内存" class="headerlink" title="观察内存"></a><strong>观察内存</strong></h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#x/fmt addres</span></span><br><span class="line">x/16x &amp;x	<span class="comment">#查看x地址往后的内存</span></span><br></pre></td></tr></table></figure>
+
+<p><img src="/./image/Ubuntu.assets/image-20220426193259786.png" alt="image-20220426193259786"></p>
+<h3 id="观察寄存器及-info"><a href="#观察寄存器及-info" class="headerlink" title="观察寄存器及 info"></a>观察寄存器及 info</h3><table>
+<thead>
+<tr>
+<th>info register</th>
+<th>i reg</th>
+<th>寄存器</th>
+</tr>
+</thead>
+<tbody><tr>
+<td></td>
+<td>i b</td>
+<td>查看断点信息</td>
+</tr>
+<tr>
+<td></td>
+<td>i display</td>
+<td>跟踪查看哪些变量</td>
+</tr>
+<tr>
+<td></td>
+<td>i source</td>
+<td>程序信息</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h2 id="I-O-观察"><a href="#I-O-观察" class="headerlink" title="I&#x2F;O 观察"></a>I&#x2F;O 观察</h2><p>实时观察：htop</p>
+<h3 id="iostat-观察-io-开销"><a href="#iostat-观察-io-开销" class="headerlink" title="iostat_观察 io 开销"></a>iostat_观察 io 开销</h3><p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/649946956">https://zhuanlan.zhihu.com/p/649946956</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">iostat -d -k 1 10         <span class="comment">#查看TPS和吞吐量信息(磁盘读写速度单位为KB)，每1s收集1次数据，共收集10次</span></span><br><span class="line">iostat -d -m 2            <span class="comment">#查看TPS和吞吐量信息(磁盘读写速度单位为MB)，每2s收集1次数据</span></span><br><span class="line">iostat -d -x -k 1 10      <span class="comment">#查看设备使用率（%util）、响应时间（await）等详细数据， 每1s收集1次数据，总共收集10次</span></span><br><span class="line">iostat -c 1 10            <span class="comment">#查看cpu状态，每1s收集1次数据，总共收集10次</span></span><br></pre></td></tr></table></figure>
+
+<p>iostat 输出内容分析</p>
+<p>在 linux 命令行中输入 iostat，通常将会出现下面的输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">[root@localhost ~]# iostat</span><br><span class="line">Linux 5.14.0-284.11.1.el9_2.x86_64 (localhost.localdomain)      08/07/2023      _x86_64_        (4 CPU)</span><br><span class="line"></span><br><span class="line">avg-cpu:  %user   %nice %system %iowait  %steal   %idle</span><br><span class="line">           0.31    0.01    0.44    0.02    0.00   99.22</span><br><span class="line"></span><br><span class="line">Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd</span><br><span class="line">dm-0              3.19        72.63        35.90         0.00     202007      99835          0</span><br><span class="line">dm-1              0.04         0.84         0.00         0.00       2348          0          0</span><br><span class="line">nvme0n1           3.36        93.22        36.64         0.00     259264     101903          0</span><br><span class="line">sr0               0.02         0.75         0.00         0.00       2096          0          0</span><br></pre></td></tr></table></figure>
+
+<p>首先第一行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Linux 5.14.0-284.11.1.el9_2.x86_64 (localhost.localdomain)      08/07/2023      _x86_64_        (4 CPU)</span><br></pre></td></tr></table></figure>
+
+<p>Linux 5.14.0-284.11.1.el9<em>2.x86_64 是内核的版本号，localhost.localdomain 则是主机的名字， <code>08/07/2023</code>当前的日期， _x86_64</em>是 CPU 的架构， (4 CPU)显示了当前系统的 CPU 的数量。</p>
+<p>接着看第二部分，这部分是 CPU 的相关信息，其实和<strong>top 命令</strong>的输出是类似的。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">avg-cpu:  %user   %nice %system %iowait  %steal   %idle</span><br><span class="line">           0.31    0.01    0.44    0.02    0.00   99.22</span><br></pre></td></tr></table></figure>
+
+<p>cpu 属性值说明：</p>
+<ul>
+<li>%user：CPU 处在用户模式下的时间百分比。</li>
+<li>%nice：CPU 处在带 NICE 值的用户模式下的时间百分比。</li>
+<li>%system：CPU 处在系统模式下的时间百分比。</li>
+<li>%iowait：CPU 等待输入输出完成时间的百分比。</li>
+<li>%steal：管理程序维护另一个虚拟处理器时，虚拟 CPU 的无意识等待时间百分比。</li>
+<li>%idle：CPU 空闲时间百分比。</li>
+</ul>
+<p>iowait 这个指标有点说法。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://mmc223564-cmd.github.io">Ziqi Liu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://mmc223564-cmd.github.io/2025/10/21/Perf/">https://mmc223564-cmd.github.io/2025/10/21/Perf/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://mmc223564-cmd.github.io" target="_blank">DavLiu / 知识库</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90/">性能分析</a><a class="post-meta__tags" href="/tags/Linux/">Linux</a><a class="post-meta__tags" href="/tags/Perf/">Perf</a><a class="post-meta__tags" href="/tags/GDB/">GDB</a><a class="post-meta__tags" href="/tags/%E8%B0%83%E8%AF%95/">调试</a></div><div class="post-share"><div class="social-share" data-image="/img/%E5%A4%B4%E5%83%8F.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2025/10/21/Git/" title="Git版本控制完全指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Git版本控制完全指南</div></div><div class="info-2"><div class="info-item-1">GIT 工作区：就是你在电脑里能看到的目录。 暂存区： stage 或 index。一般存放在 .git 目录下的 index 文件（.git&#x2F;index）中，所以我们把暂存区有时也叫作索引（index）。 版本库：工作区有一个隐藏目录 .git，这个是 Git 的版本库。  拉取代码（开始工作）1git fetch # remote -&gt; loacal repo 更新了远程分支的信息之后，可以基于某远程分支，新建本地分支。 1git checkout -b new-local-branch origin/remote-branch-name  也用下面命令把这些旧的远程跟踪分支干掉： 1git fetch --prune github   丢弃更改 丢弃工作目录中所有未暂存（unstaged）的更改，即还没有通过 git add 暂存起来的更改，可以使用以下命令：  1git checkout -- .  已经add，但未commit的更改：先取消这些文件的暂存状态，然后才能丢弃更改：12git reset HEAD -- .git checkout -- . 重置到最近一次commit：12git reset --hard HEAD#! 使用 `--hard` 选项会丢失所有未提交的更改，请确保这是你真正想要做的，因为这个操作是不可逆的。  已经提交过,想...</div></div></div></a><a class="pagination-related" href="/2024/09/16/welcome-to-my-blog/" title="欢迎来到我的随笔"><img class="cover" src="/img/bios2.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">欢迎来到我的随笔</div></div><div class="info-2"><div class="info-item-1">经过一番折腾，成功部署到了GitHub Pages上。 这个网站基于以下技术栈构建：  静态网站生成器：Hexo 主题：Butterfly 部署平台：GitHub Pages 自动部署：GitHub Actions    🎯 内容规划这个博客将主要分享以下内容： 技术文章 系统设计与架构 数据库原理与实践 存储系统研究 算法与数据结构  论文笔记专注于存储系统和数据库领域的学术论文解读：  CXL (Compute Express Link) 相关技术 ZNS (Zoned Namespace) SSD LSM-tree 存储引擎 缓存算法优化  目前博客已经配置了以下功能：  ✅ 响应式设计，支持移动端访问 ✅ 夜间模式切换 ✅ 本地搜索功能 ✅ 文章分类和标签 ✅ 友情链接页面 ✅ 关于页面 ✅ 代码高亮 ✅ 图片预览  📚 近期计划接下来我计划：  整理之前的论文笔记并发布 分享一些实际项目的技术细节 记录学习新技术的过程 完善博客的功能和样式  💬 交流与反馈如果你对我的文章有任何建议或疑问，欢迎：  通过邮件联系我 在GitHub上提issue  期待与大家的交流！   “The best time to plant a tree was 20 years ago. The second best time is now.”  </div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2025/10/21/Fio/" title="存储测试与Trace工具"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-21</div><div class="info-item-2">存储测试与Trace工具</div></div><div class="info-2"><div class="info-item-1">测试与TraceFIO测试FIO参数解析numjobs（Jobs） 定义：numjobs 指定运行的 作业（job）数量，每个作业是一个独立的 I&#x2F;O 工作负载。FIO 会为每个作业创建一个独立的进程或线程（具体取决于 thread 设置）。  thread 定义：thread 控制 FIO 是否使用 线程（而非进程）来运行作业。 你的配置：thread&#x3D;1 表示 FIO 为每个作业创建一个 线程，而不是独立的进程。    iodepth（I&#x2F;O Depth） 定义：iodepth 指定每个作业的 I&#x2F;O 队列深度，即同时提交到存储设备的未完成 I&#x2F;O 请求数。  fio输出子文件 _lat.log 的参数含义:           runtime 测试运行时间（秒） 设置为更大值（如 60） 增加测试时长，生成更多日志   log_avg_msec 日志平均时间窗口（毫秒） 设置为更小值（如 1000） 增加日志分辨率，但文件大小增加   read_iolog 重放的 trace 文件 选择更大的 trace 文件 增加 I&#x2F;O 操作数量，延长测试时长   Trace汇总：</div></div></div></a><a class="pagination-related" href="/2025/10/21/Linux/" title="Linux系统管理与运维"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-21</div><div class="info-item-2">Linux系统管理与运维</div></div><div class="info-2"><div class="info-item-1">Linux系统管理本文档记录Linux系统管理与运维相关知识。 </div></div></div></a><a class="pagination-related" href="/2025/10/21/Vim/" title="Vim编辑器使用指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-21</div><div class="info-item-2">Vim编辑器使用指南</div></div><div class="info-2"><div class="info-item-1">Vim基础普通模式（Normal Mode）：Vim 启动后默认进入的模式，可执行导航、编辑等命令。 插入模式（Insert Mode）：用于输入文本，可通过以下命令进入：- i：insert在光标当前位置前插入。- a：append在光标当前位置后插入。- o：在当前行下方新建一行并插入。   快捷键   (Ctrl+o) - 临时执行一次普通模式命令，然后自动返回插入模式 &lt;C-w&gt; (Ctrl+w) - 删除前一个单词 &lt;C-h&gt; (Ctrl+h) - 删除前一个字符（相当于 Backspace） &lt;C-t&gt; (Ctrl+t) - 增加当前行缩进 &lt;C-d&gt; (Ctrl+d) - 减少当前行缩进 &lt;C-u&gt; (Ctrl+u) - 删除到行首 &lt;C-r&gt; (Ctrl+r) - 插入寄存器内容 &lt;C-c&gt; (Ctrl+c) - 等同于 Esc，退出插入模式（但不是完全等同，不触发 InsertLeave 事件） &lt;C-[&gt; (Ctrl+[) - 等同于 Esc，退出插入模式  可视模式（Visual Mode）：用于选择文本块，可通过以下命令进入：  v：字符可视模式。  V：行可视模式。  Ctrl+v：块可视模式。  %：跳转到匹配的大括号。  0：跳转到行首  $：跳转到行...</div></div></div></a></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Ziqi Liu</span></div><div class="footer_custom_text">感谢访问！</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.5"></script><script src="/js/main.js?v=5.5.5"></script><div class="js-pjax"></div><script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; document.querySelectorAll('pre code.language-mermaid').forEach((code) => { const host = document.createElement('div'); host.className = 'mermaid'; host.textContent = code.textContent; code.closest('figure, pre').replaceWith(host); }); mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.5.5"></script></div></div></body></html>

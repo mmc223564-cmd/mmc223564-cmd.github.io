@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Vim编辑器使用指南 | DavLiu / 知识库</title><meta name="author" content="Ziqi Liu"><meta name="copyright" content="Ziqi Liu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#1c1c1c"><meta name="description" content="Vim基础普通模式（Normal Mode）：Vim 启动后默认进入的模式，可执行导航、编辑等命令。 插入模式（Insert Mode）：用于输入文本，可通过以下命令进入：- i：insert在光标当前位置前插入。- a：append在光标当前位置后插入。- o：在当前行下方新建一行并插入。   快捷键   (Ctrl+o) - 临时执行一次普通模式命令，然后自动返回插入模式 &lt;C-w&amp;gt">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Vim编辑器使用指南">
+<meta property="og:url" content="https://mmc223564-cmd.github.io/2025/10/21/Vim/index.html">
+<meta property="og:site_name" content="DavLiu &#x2F; 知识库">
+<meta property="og:description" content="Vim基础普通模式（Normal Mode）：Vim 启动后默认进入的模式，可执行导航、编辑等命令。 插入模式（Insert Mode）：用于输入文本，可通过以下命令进入：- i：insert在光标当前位置前插入。- a：append在光标当前位置后插入。- o：在当前行下方新建一行并插入。   快捷键   (Ctrl+o) - 临时执行一次普通模式命令，然后自动返回插入模式 &lt;C-w&amp;gt">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg">
+<meta property="article:published_time" content="2025-10-21T02:20:00.000Z">
+<meta property="article:modified_time" content="2026-06-20T14:00:50.679Z">
+<meta property="article:author" content="Ziqi Liu">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Vim">
+<meta property="article:tag" content="编辑器">
+<meta property="article:tag" content="Tmux">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Vim编辑器使用指南",
+  "url": "https://mmc223564-cmd.github.io/2025/10/21/Vim/",
+  "image": "https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg",
+  "datePublished": "2025-10-21T02:20:00.000Z",
+  "dateModified": "2026-06-20T14:00:50.679Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Ziqi Liu",
+      "url": "https://mmc223564-cmd.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.svg"><link rel="canonical" href="https://mmc223564-cmd.github.io/2025/10/21/Vim/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.5"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"pagination":{"enable":true,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Vim编辑器使用指南',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-color: #f5f2ea;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/%E5%A4%B4%E5%83%8F.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">24</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">DavLiu / 知识库</span></a><a class="nav-page-title" href="/"><span class="site-name">Vim编辑器使用指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">Vim编辑器使用指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-10-21T02:20:00.000Z" title="发表于 2025-10-21 10:20:00">2025-10-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-06-20T14:00:50.679Z" title="更新于 2026-06-20 22:00:50">2026-06-20</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="Vim"><a href="#Vim" class="headerlink" title="Vim"></a>Vim</h1><h2 id="基础"><a href="#基础" class="headerlink" title="基础"></a>基础</h2><p><strong>普通模式（Normal Mode）</strong>：Vim 启动后默认进入的模式，可执行导航、编辑等命令。</p>
+<h2 id="插入模式（Insert-Mode）：用于输入文本，可通过以下命令进入：-i：insert在光标当前位置前插入。-a：append在光标当前位置后插入。-o：在当前行下方新建一行并插入。"><a href="#插入模式（Insert-Mode）：用于输入文本，可通过以下命令进入：-i：insert在光标当前位置前插入。-a：append在光标当前位置后插入。-o：在当前行下方新建一行并插入。" class="headerlink" title="插入模式（Insert Mode）：用于输入文本，可通过以下命令进入：- i：insert在光标当前位置前插入。- a：append在光标当前位置后插入。- o：在当前行下方新建一行并插入。   "></a><strong>插入模式（Insert Mode）</strong>：用于输入文本，可通过以下命令进入：<br>- <code>i</code>：insert在光标当前位置前插入。<br>- <code>a</code>：append在光标当前位置后插入。<br>- <code>o</code>：在当前行下方新建一行并插入。   </h2><p>快捷键</p>
+<ol>
+<li> (Ctrl+o) - 临时执行一次普通模式命令，然后自动返回插入模式</li>
+<li><strong><code>&lt;C-w&gt;</code></strong> (Ctrl+w) - 删除前一个单词</li>
+<li><strong><code>&lt;C-h&gt;</code></strong> (Ctrl+h) - 删除前一个字符（相当于 Backspace）</li>
+<li><strong><code>&lt;C-t&gt;</code></strong> (Ctrl+t) - 增加当前行缩进</li>
+<li><strong><code>&lt;C-d&gt;</code></strong> (Ctrl+d) - 减少当前行缩进</li>
+<li><strong><code>&lt;C-u&gt;</code></strong> (Ctrl+u) - 删除到行首</li>
+<li><strong><code>&lt;C-r&gt;</code></strong> (Ctrl+r) - 插入寄存器内容</li>
+<li><strong><code>&lt;C-c&gt;</code></strong> (Ctrl+c) - 等同于 Esc，退出插入模式（但不是完全等同，不触发 InsertLeave 事件）</li>
+<li><strong><code>&lt;C-[&gt;</code></strong> (Ctrl+[) - 等同于 Esc，退出插入模式</li>
+</ol>
+<p><strong>可视模式（Visual Mode）</strong>：用于选择文本块，可通过以下命令进入：</p>
+<ul>
+<li><p><code>v</code>：字符可视模式。</p>
+</li>
+<li><p><code>V</code>：行可视模式。</p>
+</li>
+<li><p><code>Ctrl+v</code>：块可视模式。</p>
+</li>
+<li><p><code>%</code>：跳转到匹配的大括号。</p>
+</li>
+<li><p><code>0</code>：跳转到行首</p>
+</li>
+<li><p><code>$</code>：跳转到行末尾</p>
+</li>
+</ul>
+<h2 id="常用快捷键"><a href="#常用快捷键" class="headerlink" title="常用快捷键"></a>常用快捷键</h2><p><img src="https://gitee.com/Lzq647/bed/raw/master/vim.jpeg" alt="img"></p>
+<h3 id="移动："><a href="#移动：" class="headerlink" title="移动："></a>移动：</h3><table>
+<thead>
+<tr>
+<th>功能描述</th>
+<th>按键组合</th>
+<th>助记&#x2F;场景示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>基本移动</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>█ 移动到行首</td>
+<td><code>0</code></td>
+<td>快速到达行首编辑</td>
+</tr>
+<tr>
+<td>█ 移动到第一个非空字符</td>
+<td><code>^</code></td>
+<td>shift+6, 跳过缩进</td>
+</tr>
+<tr>
+<td>█ 移动到行尾</td>
+<td><code>$</code></td>
+<td>shift+4, 追加内容</td>
+</tr>
+<tr>
+<td>█ 跳转到匹配的括号</td>
+<td><code>%</code></td>
+<td>shift+5, 检查代码块范围</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>词移动</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>█ 移动到下一个词的开头</td>
+<td><code>w</code></td>
+<td>word</td>
+</tr>
+<tr>
+<td>█ 移动到词尾</td>
+<td><code>e</code></td>
+<td>end</td>
+</tr>
+<tr>
+<td>█ 移动到词首</td>
+<td><code>b</code></td>
+<td>begin</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>高效编辑</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>█ 新开下一行并插入</td>
+<td><code>o</code></td>
+<td>open new line, 快速插入新行</td>
+</tr>
+<tr>
+<td>█ 向上新开一行并插入</td>
+<td><code>O</code></td>
+<td>open above, 在函数前插入注释</td>
+</tr>
+<tr>
+<td>█ 标记与跳转</td>
+<td><code>m&#123;a-z&#125;</code></td>
+<td>mark position, 快速在函数间跳转</td>
+</tr>
+<tr>
+<td>&#96;{a-z}</td>
+<td>跳转到标记</td>
+<td>多文件编辑必备</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>插入模式快捷键</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>█ Ctrl + w</td>
+<td>删除前一个词</td>
+<td>快速修正错误输入</td>
+</tr>
+<tr>
+<td>█ Ctrl + u</td>
+<td>删除至行首</td>
+<td>重新输入当前行</td>
+</tr>
+<tr>
+<td>█ Ctrl + [</td>
+<td>返回普通模式</td>
+<td>比 Esc 更快</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>删除操作</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>█ diw</td>
+<td>删除当前词</td>
+<td><code>foo(bar)</code> → <code>foo()</code> del in word</td>
+</tr>
+<tr>
+<td>█ daw</td>
+<td>删除词及空格</td>
+<td><code>a = value;</code> → <code>a = ;</code> del around word</td>
+</tr>
+<tr>
+<td>█ di(</td>
+<td>删除括号内容</td>
+<td><code>sum=(x+y)</code> → <code>sum=()</code></td>
+</tr>
+<tr>
+<td>█ da(</td>
+<td>删除括号及内容</td>
+<td><code>sum=(x+y)</code> → <code>sum</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>高级移动</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>█ f{char}</td>
+<td>跳到字符</td>
+<td><code>print(&quot;hello&quot;)</code> → 快速定位引号</td>
+</tr>
+<tr>
+<td>█ t{char}</td>
+<td>跳到字符前</td>
+<td>精确光标定位</td>
+</tr>
+<tr>
+<td>█ ]]</td>
+<td>下一个函数</td>
+<td>函数间快速跳转</td>
+</tr>
+<tr>
+<td>█ [{</td>
+<td>块首</td>
+<td>快速定位代码块开始</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h3 id="撤销与重做"><a href="#撤销与重做" class="headerlink" title="撤销与重做"></a><strong>撤销与重做</strong></h3><table>
+<thead>
+<tr>
+<th>功能描述</th>
+<th>按键组合</th>
+<th>助记</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>撤销上一步操作</td>
+<td><code>u</code></td>
+<td>undo</td>
+</tr>
+<tr>
+<td>重做撤销的操作</td>
+<td><code>Ctrl + r</code></td>
+<td>Ctrl+r(redo)</td>
+</tr>
+<tr>
+<td>重复上一次操作</td>
+<td><code>.</code>（小数点）</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>复制粘贴</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>复制当前行</td>
+<td><code>yy</code></td>
+<td>yank</td>
+</tr>
+<tr>
+<td>复制接下来的 n 行</td>
+<td><code>&#123;n&#125;yy</code></td>
+<td>yy(整行)</td>
+</tr>
+<tr>
+<td>剪切</td>
+<td><code>d</code></td>
+<td></td>
+</tr>
+<tr>
+<td>在光标后粘贴</td>
+<td><code>p</code></td>
+<td>p(粘贴后)</td>
+</tr>
+<tr>
+<td>在光标前粘贴</td>
+<td><code>P</code>（Shift + p）</td>
+<td>P(反向粘贴)</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>删除操作</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>删除光标处字符</td>
+<td><code>x</code></td>
+<td></td>
+</tr>
+<tr>
+<td>删除当前行</td>
+<td><code>dd</code></td>
+<td></td>
+</tr>
+<tr>
+<td>删除代码块（含大括号）</td>
+<td><code>da&#123;</code></td>
+<td>delete around {}</td>
+</tr>
+<tr>
+<td>删除代码块内容（保留括号）</td>
+<td><code>di&#123;</code></td>
+<td>delete inside {}</td>
+</tr>
+<tr>
+<td>选中并删除代码块</td>
+<td><code>v %(shift+5) d</code></td>
+<td>可视模式；按 % 跳转到匹配的大括号。</td>
+</tr>
+</tbody></table>
+<h3 id="搜索与替换"><a href="#搜索与替换" class="headerlink" title="搜索与替换"></a>搜索与替换</h3><table>
+<thead>
+<tr>
+<th>功能描述</th>
+<th>按键组合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>向下搜索模式</td>
+<td><code>/pattern</code></td>
+</tr>
+<tr>
+<td>向上搜索模式</td>
+<td><code>?pattern</code></td>
+</tr>
+<tr>
+<td>跳转到下一个匹配项</td>
+<td><code>n</code></td>
+</tr>
+<tr>
+<td>跳转到上一个匹配项</td>
+<td><code>N</code>（Shift + n）</td>
+</tr>
+<tr>
+<td>替换当前行所有匹配项</td>
+<td><code>:s/old/new/g</code></td>
+</tr>
+<tr>
+<td>替换整个文件所有匹配项</td>
+<td><code>:%s/old/new/g</code></td>
+</tr>
+<tr>
+<td>替换前进行确认</td>
+<td><code>:%s/old/new/gc</code></td>
+</tr>
+<tr>
+<td><strong>保存与退出</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>保存文件</td>
+<td><code>:w</code></td>
+</tr>
+<tr>
+<td>退出</td>
+<td><code>:q</code></td>
+</tr>
+<tr>
+<td>保存并退出</td>
+<td><code>:wq</code> 或 <code>ZZ</code>（Shift + zz）</td>
+</tr>
+<tr>
+<td>强制退出不保存</td>
+<td><code>:q!</code></td>
+</tr>
+</tbody></table>
+<h3 id="组合"><a href="#组合" class="headerlink" title="组合"></a>组合</h3><ol>
+<li><strong>数字前缀规律</strong><ul>
+<li>前置数字表示重复次数：<code>3dd</code> 删除 3 行</li>
+<li>后置数字表示范围：<code>d2w</code> 删除 2 个单词</li>
+</ul>
+</li>
+</ol>
+<h1 id="Tmux"><a href="#Tmux" class="headerlink" title="Tmux"></a>Tmux</h1><p>命令行多开，在服务器纯命令行环境比较有用</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 新建一个窗口叫myscan</span></span><br><span class="line">tmux new -s myscan</span><br><span class="line"><span class="comment"># 运行程序,ctrl+B , d ,  退出</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 回到myscan窗口</span></span><br><span class="line">tmux attach -t  myscan</span><br></pre></td></tr></table></figure>
+
+<p>好用的命令：</p>
+<p><strong>Ctrl + B + W</strong>：查看全局</p>
+<h3 id="Ctrl-B-快捷键"><a href="#Ctrl-B-快捷键" class="headerlink" title="Ctrl + B 快捷键"></a><code>Ctrl + B</code> 快捷键</h3><ul>
+<li><strong>c</strong>（create）：新建一个窗口</li>
+<li><strong>d</strong>（detach）：断开当前会话，保持会话继续运行</li>
+<li><strong>N</strong>（next）：切换到下一个窗口</li>
+<li><strong>P</strong>（previous）：切换到上一个窗口</li>
+<li><strong>数字键（1, 2, 3 等）</strong>：切换到指定的窗口</li>
+<li>**&amp;**：终止当前窗口，并询问确认</li>
+<li>**,**（comma）：重命名当前窗口</li>
+<li>**%**（percent）：垂直分割当前窗口</li>
+<li>**”**（double quote）：水平分割当前窗口</li>
+<li><strong>↑, ↓, ←, →</strong>：在分割的面板之间切换</li>
+<li><strong>x</strong>：关闭当前面板</li>
+<li>**[**：进入复制模式</li>
+<li>**]**：粘贴复制模式中选择的文本</li>
+<li><strong>r</strong>：刷新当前窗口</li>
+<li><strong>t</strong>：显示当前时间</li>
+<li>**?**：显示帮助文档</li>
+<li><strong>L</strong>：锁定当前会话</li>
+</ul>
+<h3 id="其他常用命令"><a href="#其他常用命令" class="headerlink" title="其他常用命令"></a>其他常用命令</h3><ul>
+<li><strong>Ctrl + B + R</strong>：刷新窗口内容</li>
+<li><strong>Ctrl + B + L</strong>：锁定会话</li>
+<li>**Ctrl + B + :**：进入命令模式，输入命令（例如：<code>resize-pane</code> 来调整面板大小）</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://mmc223564-cmd.github.io">Ziqi Liu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://mmc223564-cmd.github.io/2025/10/21/Vim/">https://mmc223564-cmd.github.io/2025/10/21/Vim/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://mmc223564-cmd.github.io" target="_blank">DavLiu / 知识库</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Linux/">Linux</a><a class="post-meta__tags" href="/tags/Vim/">Vim</a><a class="post-meta__tags" href="/tags/%E7%BC%96%E8%BE%91%E5%99%A8/">编辑器</a><a class="post-meta__tags" href="/tags/Tmux/">Tmux</a></div><div class="post-share"><div class="social-share" data-image="/img/%E5%A4%B4%E5%83%8F.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2025/10/21/Fio/" title="存储测试与Trace工具"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">存储测试与Trace工具</div></div><div class="info-2"><div class="info-item-1">测试与TraceFIO测试FIO参数解析numjobs（Jobs） 定义：numjobs 指定运行的 作业（job）数量，每个作业是一个独立的 I&#x2F;O 工作负载。FIO 会为每个作业创建一个独立的进程或线程（具体取决于 thread 设置）。  thread 定义：thread 控制 FIO 是否使用 线程（而非进程）来运行作业。 你的配置：thread&#x3D;1 表示 FIO 为每个作业创建一个 线程，而不是独立的进程。    iodepth（I&#x2F;O Depth） 定义：iodepth 指定每个作业的 I&#x2F;O 队列深度，即同时提交到存储设备的未完成 I&#x2F;O 请求数。  fio输出子文件 _lat.log 的参数含义:           runtime 测试运行时间（秒） 设置为更大值（如 60） 增加测试时长，生成更多日志   log_avg_msec 日志平均时间窗口（毫秒） 设置为更小值（如 1000） 增加日志分辨率，但文件大小增加   read_iolog 重放的 trace 文件 选择更大的 trace 文件 增加 I&#x2F;O 操作数量，延长测试时长   Trace汇总：</div></div></div></a><a class="pagination-related" href="/2025/10/21/Git/" title="Git版本控制完全指南"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Git版本控制完全指南</div></div><div class="info-2"><div class="info-item-1">GIT 工作区：就是你在电脑里能看到的目录。 暂存区： stage 或 index。一般存放在 .git 目录下的 index 文件（.git&#x2F;index）中，所以我们把暂存区有时也叫作索引（index）。 版本库：工作区有一个隐藏目录 .git，这个是 Git 的版本库。  拉取代码（开始工作）1git fetch # remote -&gt; loacal repo 更新了远程分支的信息之后，可以基于某远程分支，新建本地分支。 1git checkout -b new-local-branch origin/remote-branch-name  也用下面命令把这些旧的远程跟踪分支干掉： 1git fetch --prune github   丢弃更改 丢弃工作目录中所有未暂存（unstaged）的更改，即还没有通过 git add 暂存起来的更改，可以使用以下命令：  1git checkout -- .  已经add，但未commit的更改：先取消这些文件的暂存状态，然后才能丢弃更改：12git reset HEAD -- .git checkout -- . 重置到最近一次commit：12git reset --hard HEAD#! 使用 `--hard` 选项会丢失所有未提交的更改，请确保这是你真正想要做的，因为这个操作是不可逆的。  已经提交过,想...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2025/10/21/Perf/" title="性能分析与调试工具"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-21</div><div class="info-item-2">性能分析与调试工具</div></div><div class="info-2"><div class="info-item-1">性能分析、DEBUG高质量的 log, error tracing, 和 profiling 工具。不仅仅是能搭件一个working的系统，而是有能力去从头到尾追踪每一个延迟点，把系统之间的关联和可能存在的bottleneck拆解成一系列可量化的问题，并在上线后持续做 cost&#x2F;performance profiling。 Perf1234567891011# 1. 记录程序执行数据（包含调用栈）perf record -g --call-graph=dwarf ./your_program [args]# 2. 查看报告，可以看到具体函数的性能占比perf report# 3. 只关注特定函数perf report --symbol-filter=function_name# 4. 生成详细的调用图perf report --call-graph=graph,0.5,caller  Perf topPerf Top: 是 perf 工具的一部分，提供了实时查看系统或特定进程的性能热点（即消耗CPU最多的函数）。它对于快速定位哪个函数正在占用大量CPU时间特别有用。 Perf 火焰图https://github.com/brendangregg/FlameGraph perfetto(谷歌perf工具)https://perfetto.dev/docs/gettin...</div></div></div></a><a class="pagination-related" href="/2025/10/21/Linux/" title="Linux系统管理与运维"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-21</div><div class="info-item-2">Linux系统管理与运维</div></div><div class="info-2"><div class="info-item-1">Linux系统管理本文档记录Linux系统管理与运维相关知识。 </div></div></div></a></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Ziqi Liu</span></div><div class="footer_custom_text">感谢访问！</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.5"></script><script src="/js/main.js?v=5.5.5"></script><div class="js-pjax"></div><script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; document.querySelectorAll('pre code.language-mermaid').forEach((code) => { const host = document.createElement('div'); host.className = 'mermaid'; host.textContent = code.textContent; code.closest('figure, pre').replaceWith(host); }); mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.5.5"></script></div></div></body></html>

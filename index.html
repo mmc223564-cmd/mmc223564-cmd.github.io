@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DavLiu 的个人知识库，分享持续维护的学习笔记与知识连接。">
+  <meta name="theme-color" content="#f5f2ea">
+  <title>DavLiu / 知识库</title>
+  <link rel="icon" href="/img/favicon.svg">
+  <link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="DavLiu 知识库首页">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span>DAVLIU <i>/</i> 知识库</span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
+    <nav id="site-nav" aria-label="主导航">
+      <a class="active" href="/">首页</a>
+      <a href="#library">知识库</a>
+      <a href="/archives/">文章</a>
+      <a href="/about/">关于</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">把学过的东西，<br><em>连接</em>起来。</h1>
+        <p>这里整理我持续维护的知识笔记。<br>第一座知识库，从日语语法开始。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#library">进入日语语法库 <span aria-hidden="true">↘</span></a>
+          <a class="text-link" href="/knowledge/japanese/JLPT%20N1-N3%20文法关系图谱.html">浏览关系图谱 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="hero-map" aria-label="从基础到高阶的日语语法学习路径">
+        <div class="vertical-type" aria-hidden="true">文法を<br>つなぐ</div>
+        <span class="map-note note-a">基础表达</span>
+        <span class="map-note note-b">书面扩展</span>
+        <span class="map-note note-c">高阶语气</span>
+        <svg viewBox="0 0 600 520" role="img" aria-label="N3、N2、N1 知识连接图">
+          <path class="map-line" d="M108 399 C174 310, 217 338, 280 259 S405 163, 496 92"/>
+          <path class="map-line thin" d="M108 399 C221 419, 324 389, 397 324 S452 192, 496 92"/>
+          <circle cx="108" cy="399" r="50"/>
+          <circle cx="280" cy="259" r="59"/>
+          <circle cx="496" cy="92" r="70"/>
+          <text x="108" y="409">N3</text>
+          <text x="280" y="269">N2</text>
+          <text x="496" y="102">N1</text>
+          <circle class="accent-dot" cx="191" cy="340" r="7"/>
+          <circle class="accent-dot" cx="390" cy="181" r="7"/>
+        </svg>
+        <p class="map-caption">GRAMMAR KNOWLEDGE PATH · 01</p>
+      </div>
+    </section>
+
+    <section class="library" id="library" aria-labelledby="library-title">
+      <header class="section-heading">
+        <div>
+          <span class="section-number">01</span>
+          <h2 id="library-title">日语语法知识库</h2>
+        </div>
+        <p>从 N3 的基础表达，到 N1 的高阶语气。保留 Obsidian 原始笔记结构，按章节、句型与关系浏览。</p>
+      </header>
+
+      <div class="library-tools">
+        <label for="note-search">在这个知识库中查找</label>
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+          <input id="note-search" type="search" placeholder="搜索 N1、章节或语法点…" autocomplete="off">
+          <kbd>/</kbd>
+        </div>
+      </div>
+
+      <div class="learning-path">
+        <article class="level level-n3" data-search="n3 复合动词 基础表达 23 章节 197 语法点">
+          <div class="level-index">01</div>
+          <div class="level-main">
+            <h3><a href="/knowledge/japanese/N3%20文法%2030%20天必考攻略.html">N3 <span>基础表达</span></a></h3>
+            <p>23 章节 · 197 语法点</p>
+          </div>
+          <a class="level-arrow" href="/knowledge/japanese/N3%20文法%2030%20天必考攻略.html" aria-label="打开 N3 文法笔记">↗</a>
+        </article>
+        <article class="level level-n2" data-search="n2 书面扩展 限り ながら 次第 24 章节 171 语法点">
+          <div class="level-index">02</div>
+          <div class="level-main">
+            <h3><a href="/knowledge/japanese/N2%20文法%2030%20天必考攻略.html">N2 <span>书面扩展</span></a></h3>
+            <p>24 章节 · 171 语法点</p>
+          </div>
+          <a class="level-arrow" href="/knowledge/japanese/N2%20文法%2030%20天必考攻略.html" aria-label="打开 N2 文法笔记">↗</a>
+        </article>
+        <article class="level level-n1" data-search="n1 高阶语气 いかん べし べく 20 章节 147 语法点">
+          <div class="level-index">03</div>
+          <div class="level-main">
+            <h3><a href="/knowledge/japanese/N1%20文法%2030%20天必考攻略.html">N1 <span>高阶语气</span></a></h3>
+            <p>20 章节 · 147 语法点</p>
+          </div>
+          <a class="level-arrow" href="/knowledge/japanese/N1%20文法%2030%20天必考攻略.html" aria-label="打开 N1 文法笔记">↗</a>
+        </article>
+      </div>
+
+      <a class="graph-entry" data-search="jlpt n1 n2 n3 文法 关系图谱 条件 逆接 目的" href="/knowledge/japanese/JLPT%20N1-N3%20文法关系图谱.html">
+        <span class="graph-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>JLPT N1–N3 文法关系图谱</strong><small>沿着语义与表达层级，横向浏览全部笔记</small></span>
+        <b aria-hidden="true">打开图谱 ↗</b>
+      </a>
+      <p class="empty-state" hidden>没有找到匹配的笔记。</p>
+    </section>
+
+    <section class="recent" aria-labelledby="recent-title">
+      <header class="section-heading compact">
+        <div><span class="section-number">02</span><h2 id="recent-title">最近整理</h2></div>
+        <a class="text-link" href="/archives/">查看全部文章 <span aria-hidden="true">→</span></a>
+      </header>
+      <ol class="note-list">
+        <li><span class="note-date">KNOWLEDGE · N1</span><a href="/knowledge/japanese/N1%20文法%2030%20天必考攻略.html">N1 文法 30 天必考攻略</a><span class="note-count">147 语法点</span></li>
+        <li><span class="note-date">KNOWLEDGE · N2</span><a href="/knowledge/japanese/N2%20文法%2030%20天必考攻略.html">N2 文法 30 天必考攻略</a><span class="note-count">171 语法点</span></li>
+        <li><span class="note-date">KNOWLEDGE · N3</span><a href="/knowledge/japanese/N3%20文法%2030%20天必考攻略.html">N3 文法 30 天必考攻略</a><span class="note-count">197 语法点</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>DavLiu · Build Myself from Scratch</p>
+    <p>知识不是收藏，是持续建立连接。</p>
+    <a href="#main">回到顶部 ↑</a>
+  </footer>
+  <script src="/js/home.js"></script>
+</body>
+</html>

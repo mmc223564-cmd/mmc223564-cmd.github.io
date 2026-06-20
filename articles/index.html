@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>DavLiu / 知识库 - [object Object]</title><meta name="author" content="Ziqi Liu"><meta name="copyright" content="Ziqi Liu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#1c1c1c"><meta name="description" content="分享持续维护的知识笔记与知识连接">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DavLiu &#x2F; 知识库">
+<meta property="og:url" content="https://mmc223564-cmd.github.io/articles/index.html">
+<meta property="og:site_name" content="DavLiu &#x2F; 知识库">
+<meta property="og:description" content="分享持续维护的知识笔记与知识连接">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg">
+<meta property="article:author" content="Ziqi Liu">
+<meta property="article:tag" content="知识库,日语,JLPT,语法,技术,博客">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "DavLiu / 知识库",
+  "alternateName": [
+    {
+      "enable": true,
+      "text": "Build Myself from Scratch",
+      "effect": "typing",
+      "speed": 100
+    },
+    "mmc223564-cmd.github.io"
+  ],
+  "url": "https://mmc223564-cmd.github.io/"
+}</script><link rel="shortcut icon" href="/img/favicon.svg"><link rel="canonical" href="https://mmc223564-cmd.github.io/articles/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.5"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"pagination":{"enable":true,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'DavLiu / 知识库',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'home'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-color: #f5f2ea;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/%E5%A4%B4%E5%83%8F.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">24</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">DavLiu / 知识库</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">DavLiu / 知识库</h1></header><main class="layout hide-aside" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2025/10/21/Linux/" title="Linux系统管理与运维">Linux系统管理与运维</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-10-21T02:50:00.000Z" title="发表于 2025-10-21 10:50:00">2025-10-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></span></div><div class="content">Linux系统管理本文档记录Linux系统管理与运维相关知识。 </div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2025/10/21/Make/" title="编译工具与构建系统">编译工具与构建系统</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-10-21T02:40:00.000Z" title="发表于 2025-10-21 10:40:00">2025-10-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="content">编译相关Make-Werror问题：Wrong -&gt; error,  警告都会被当成编译错误，使得编译退出。 .PHONY 是什么.PHONY 伪目标”（phony targets）。  伪目标：它们通常是一些操作命令，比如：clean, install, all 等。 使用 .PHONY 可以避免与真实文件名冲突，并让 make 正确地执行这些目标。 举例：如果你不加 .PHONY，当当前目录下有一个叫 clean 的文件时，make clean 就不会执行你定义的命令。   如何编译出一个 动态链接库(.so)文件？如何利用.so文件编译新的程序？  make一个libprefetchus.so： 123456789CC=g++CFLAGS=`pkg-config --cflags glib-2.0` -Wall -g -fPICLDFLAGS=`pkg-config --libs glib-2.0` -shared -lstdc++CPPFLAGS=-I./include -I./include/dataStructure/hashtable -IDAS/includeTARGET=libprefetchus.so -fPIC：生成位置无关代码-shared：决定库是否为动态（.a &#x2F; .so) 使用某so进行make 1234567891011CC=g...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2025/10/21/Fio/" title="存储测试与Trace工具">存储测试与Trace工具</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-10-21T02:30:00.000Z" title="发表于 2025-10-21 10:30:00">2025-10-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/">性能测试</a></span></div><div class="content">测试与TraceFIO测试FIO参数解析numjobs（Jobs） 定义：numjobs 指定运行的 作业（job）数量，每个作业是一个独立的 I&#x2F;O 工作负载。FIO 会为每个作业创建一个独立的进程或线程（具体取决于 thread 设置）。  thread 定义：thread 控制 FIO 是否使用 线程（而非进程）来运行作业。 你的配置：thread&#x3D;1 表示 FIO 为每个作业创建一个 线程，而不是独立的进程。    iodepth（I&#x2F;O Depth） 定义：iodepth 指定每个作业的 I&#x2F;O 队列深度，即同时提交到存储设备的未完成 I&#x2F;O 请求数。  fio输出子文件 _lat.log 的参数含义:           runtime 测试运行时间（秒） 设置为更大值（如 60） 增加测试时长，生成更多日志   log_avg_msec 日志平均时间窗口（毫秒） 设置为更小值（如 1000） 增加日志分辨率，但文件大小增加   read_iolog 重放的 trace 文件 选择更大的 trace 文件 增加 I&#x2F;O 操作数量，延长测试时长   Trace汇总：</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2025/10/21/Vim/" title="Vim编辑器使用指南">Vim编辑器使用指南</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-10-21T02:20:00.000Z" title="发表于 2025-10-21 10:20:00">2025-10-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="content">Vim基础普通模式（Normal Mode）：Vim 启动后默认进入的模式，可执行导航、编辑等命令。 插入模式（Insert Mode）：用于输入文本，可通过以下命令进入：- i：insert在光标当前位置前插入。- a：append在光标当前位置后插入。- o：在当前行下方新建一行并插入。   快捷键   (Ctrl+o) - 临时执行一次普通模式命令，然后自动返回插入模式 &lt;C-w&gt; (Ctrl+w) - 删除前一个单词 &lt;C-h&gt; (Ctrl+h) - 删除前一个字符（相当于 Backspace） &lt;C-t&gt; (Ctrl+t) - 增加当前行缩进 &lt;C-d&gt; (Ctrl+d) - 减少当前行缩进 &lt;C-u&gt; (Ctrl+u) - 删除到行首 &lt;C-r&gt; (Ctrl+r) - 插入寄存器内容 &lt;C-c&gt; (Ctrl+c) - 等同于 Esc，退出插入模式（但不是完全等同，不触发 InsertLeave 事件） &lt;C-[&gt; (Ctrl+[) - 等同于 Esc，退出插入模式  可视模式（Visual Mode）：用于选择文本块，可通过以下命令进入：  v：字符可视模式。  V：行可视模式。  Ctrl+v：块可视模式。  %：跳转到匹配的大括号。  0：跳转到行首  $：跳转到行...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2025/10/21/Git/" title="Git版本控制完全指南">Git版本控制完全指南</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-10-21T02:10:00.000Z" title="发表于 2025-10-21 10:10:00">2025-10-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="content">GIT 工作区：就是你在电脑里能看到的目录。 暂存区： stage 或 index。一般存放在 .git 目录下的 index 文件（.git&#x2F;index）中，所以我们把暂存区有时也叫作索引（index）。 版本库：工作区有一个隐藏目录 .git，这个是 Git 的版本库。  拉取代码（开始工作）1git fetch # remote -&gt; loacal repo 更新了远程分支的信息之后，可以基于某远程分支，新建本地分支。 1git checkout -b new-local-branch origin/remote-branch-name  也用下面命令把这些旧的远程跟踪分支干掉： 1git fetch --prune github   丢弃更改 丢弃工作目录中所有未暂存（unstaged）的更改，即还没有通过 git add 暂存起来的更改，可以使用以下命令：  1git checkout -- .  已经add，但未commit的更改：先取消这些文件的暂存状态，然后才能丢弃更改：12git reset HEAD -- .git checkout -- . 重置到最近一次commit：12git reset --hard HEAD#! 使用 `--hard` 选项会丢失所有未提交的更改，请确保这是你真正想要做的，因为这个操作是不可逆的。  已经提交过,想...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2025/10/21/Perf/" title="性能分析与调试工具">性能分析与调试工具</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2025-10-21T02:00:00.000Z" title="发表于 2025-10-21 10:00:00">2025-10-21</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="content">性能分析、DEBUG高质量的 log, error tracing, 和 profiling 工具。不仅仅是能搭件一个working的系统，而是有能力去从头到尾追踪每一个延迟点，把系统之间的关联和可能存在的bottleneck拆解成一系列可量化的问题，并在上线后持续做 cost&#x2F;performance profiling。 Perf1234567891011# 1. 记录程序执行数据（包含调用栈）perf record -g --call-graph=dwarf ./your_program [args]# 2. 查看报告，可以看到具体函数的性能占比perf report# 3. 只关注特定函数perf report --symbol-filter=function_name# 4. 生成详细的调用图perf report --call-graph=graph,0.5,caller  Perf topPerf Top: 是 perf 工具的一部分，提供了实时查看系统或特定进程的性能热点（即消耗CPU最多的函数）。它对于快速定位哪个函数正在占用大量CPU时间特别有用。 Perf 火焰图https://github.com/brendangregg/FlameGraph perfetto(谷歌perf工具)https://perfetto.dev/docs/gettin...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2024/09/16/welcome-to-my-blog/" title="欢迎来到我的随笔"><img class="post-bg" src="/img/bios2.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="欢迎来到我的随笔"></a></div><div class="recent-post-info"><a class="article-title" href="/2024/09/16/welcome-to-my-blog/" title="欢迎来到我的随笔">欢迎来到我的随笔</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2024-09-16T02:00:00.000Z" title="发表于 2024-09-16 10:00:00">2024-09-16</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E9%9A%8F%E7%AC%94%E5%BB%BA%E8%AE%BE/">随笔建设</a></span></div><div class="content">经过一番折腾，成功部署到了GitHub Pages上。 这个网站基于以下技术栈构建：  静态网站生成器：Hexo 主题：Butterfly 部署平台：GitHub Pages 自动部署：GitHub Actions    🎯 内容规划这个博客将主要分享以下内容： 技术文章 系统设计与架构 数据库原理与实践 存储系统研究 算法与数据结构  论文笔记专注于存储系统和数据库领域的学术论文解读：  CXL (Compute Express Link) 相关技术 ZNS (Zoned Namespace) SSD LSM-tree 存储引擎 缓存算法优化  目前博客已经配置了以下功能：  ✅ 响应式设计，支持移动端访问 ✅ 夜间模式切换 ✅ 本地搜索功能 ✅ 文章分类和标签 ✅ 友情链接页面 ✅ 关于页面 ✅ 代码高亮 ✅ 图片预览  📚 近期计划接下来我计划：  整理之前的论文笔记并发布 分享一些实际项目的技术细节 记录学习新技术的过程 完善博客的功能和样式  💬 交流与反馈如果你对我的文章有任何建议或疑问，欢迎：  通过邮件联系我 在GitHub上提issue  期待与大家的交流！   “The best time to plant a tree was 20 years ago. The second best time is now.”  </div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Ziqi Liu</span></div><div class="footer_custom_text">感谢访问！</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.5"></script><script src="/js/main.js?v=5.5.5"></script><div class="js-pjax"></div><script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; document.querySelectorAll('pre code.language-mermaid').forEach((code) => { const host = document.createElement('div'); host.className = 'mermaid'; host.textContent = code.textContent; code.closest('figure, pre').replaceWith(host); }); mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.5.5"></script></div></div></body></html>

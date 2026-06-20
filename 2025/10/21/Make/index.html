@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>编译工具与构建系统 | DavLiu / 知识库</title><meta name="author" content="Ziqi Liu"><meta name="copyright" content="Ziqi Liu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#1c1c1c"><meta name="description" content="编译相关Make-Werror问题：Wrong -&gt; error,  警告都会被当成编译错误，使得编译退出。 .PHONY 是什么.PHONY 伪目标”（phony targets）。  伪目标：它们通常是一些操作命令，比如：clean, install, all 等。 使用 .PHONY 可以避免与真实文件名冲突，并让 make 正确地执行这些目标。 举例：如果你不加 .PHONY，当当前">
+<meta property="og:type" content="article">
+<meta property="og:title" content="编译工具与构建系统">
+<meta property="og:url" content="https://mmc223564-cmd.github.io/2025/10/21/Make/index.html">
+<meta property="og:site_name" content="DavLiu &#x2F; 知识库">
+<meta property="og:description" content="编译相关Make-Werror问题：Wrong -&gt; error,  警告都会被当成编译错误，使得编译退出。 .PHONY 是什么.PHONY 伪目标”（phony targets）。  伪目标：它们通常是一些操作命令，比如：clean, install, all 等。 使用 .PHONY 可以避免与真实文件名冲突，并让 make 正确地执行这些目标。 举例：如果你不加 .PHONY，当当前">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg">
+<meta property="article:published_time" content="2025-10-21T02:40:00.000Z">
+<meta property="article:modified_time" content="2026-06-20T14:00:50.679Z">
+<meta property="article:author" content="Ziqi Liu">
+<meta property="article:tag" content="Make">
+<meta property="article:tag" content="CMake">
+<meta property="article:tag" content="编译">
+<meta property="article:tag" content="构建系统">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "编译工具与构建系统",
+  "url": "https://mmc223564-cmd.github.io/2025/10/21/Make/",
+  "image": "https://mmc223564-cmd.github.io/img/%E5%A4%B4%E5%83%8F.jpg",
+  "datePublished": "2025-10-21T02:40:00.000Z",
+  "dateModified": "2026-06-20T14:00:50.679Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Ziqi Liu",
+      "url": "https://mmc223564-cmd.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.svg"><link rel="canonical" href="https://mmc223564-cmd.github.io/2025/10/21/Make/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.5"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1c1c1c')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"pagination":{"enable":true,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '编译工具与构建系统',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-color: #f5f2ea;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/%E5%A4%B4%E5%83%8F.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">24</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">DavLiu / 知识库</span></a><a class="nav-page-title" href="/"><span class="site-name">编译工具与构建系统</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/#library"><i class="fa-fw fas fa-book-open"></i><span> 知识库</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">编译工具与构建系统</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-10-21T02:40:00.000Z" title="发表于 2025-10-21 10:40:00">2025-10-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-06-20T14:00:50.679Z" title="更新于 2026-06-20 22:00:50">2026-06-20</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">开发工具</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="编译相关"><a href="#编译相关" class="headerlink" title="编译相关"></a>编译相关</h1><h2 id="Make"><a href="#Make" class="headerlink" title="Make"></a>Make</h2><h3 id="Werror问题："><a href="#Werror问题：" class="headerlink" title="-Werror问题："></a>-Werror问题：</h3><p>Wrong -&gt; error,  警告都会被当成编译错误，使得编译退出。</p>
+<h3 id="PHONY-是什么"><a href="#PHONY-是什么" class="headerlink" title=".PHONY 是什么"></a>.PHONY 是什么</h3><p><code>.PHONY</code> 伪目标”（phony targets）。</p>
+<ul>
+<li><strong>伪目标</strong>：它们通常是一些操作命令，比如：<code>clean</code>, <code>install</code>, <code>all</code> 等。</li>
+<li>使用 <code>.PHONY</code> 可以避免与真实文件名冲突，并让 <code>make</code> 正确地执行这些目标。</li>
+<li>举例：如果你不加 <code>.PHONY</code>，当当前目录下有一个叫 <code>clean</code> 的文件时，<code>make clean</code> 就不会执行你定义的命令。</li>
+</ul>
+<blockquote>
+<p>如何编译出一个 动态链接库(.so)文件？<br>如何利用.so文件编译新的程序？</p>
+</blockquote>
+<p>make一个libprefetchus.so：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">CC=g++</span><br><span class="line"></span><br><span class="line">CFLAGS=`pkg-config --cflags glib-2.0` -Wall -g -fPIC</span><br><span class="line"></span><br><span class="line">LDFLAGS=`pkg-config --libs glib-2.0` -shared -lstdc++</span><br><span class="line"></span><br><span class="line">CPPFLAGS=-I./include -I./include/dataStructure/hashtable -IDAS/include</span><br><span class="line"></span><br><span class="line">TARGET=libprefetchus.so</span><br></pre></td></tr></table></figure>
+<p>-fPIC：生成位置无关代码<br>-shared：决定库是否为动态（.a &#x2F; .so)</p>
+<p>使用某so进行make</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">CC=gcc</span><br><span class="line">CFLAGS=-std=c99 -Wall -g</span><br><span class="line">LDFLAGS=-ldl</span><br><span class="line"></span><br><span class="line">test: test.c</span><br><span class="line"><span class="meta prompt_">	$</span><span class="language-bash">(CC) $(CFLAGS) -o <span class="built_in">test</span> test.c $(LDFLAGS)</span></span><br><span class="line"></span><br><span class="line">clean:</span><br><span class="line">	rm -f test</span><br><span class="line"></span><br><span class="line">.PHONY: clean </span><br></pre></td></tr></table></figure>
+
+
+<h2 id="Cmake"><a href="#Cmake" class="headerlink" title="Cmake"></a>Cmake</h2><p>用 cmake 编译 C++工程时，如果改变了工程文件的位置，那么在 build 文件中运行 cmake … 时有可能会报错，我们删除 build 文件夹（cmake 没有 clear 功能）</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">1.退出build目录：</span></span><br><span class="line">cd ..</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">2.删除build目录（要确保build中只存放了编译生成的中间文件）</span></span><br><span class="line">rm -rf build</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">3.新建build目录</span></span><br><span class="line">mkdir build</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">4.进入build</span></span><br><span class="line">cd build</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">5.重新cmake …</span></span><br><span class="line">cmake ..</span><br></pre></td></tr></table></figure>
+
+<h2 id="autoconf-configure"><a href="#autoconf-configure" class="headerlink" title="autoconf (.&#x2F;configure)"></a>autoconf (.&#x2F;configure)</h2><h3 id="编写-Makefile-am"><a href="#编写-Makefile-am" class="headerlink" title="编写 Makefile.am"></a><strong>编写 <code>Makefile.am</code></strong></h3><h2 id="定义编译规则（由-Automake-处理）：bin-PROGRAMS-myapp-要生成的可执行文件myapp-SOURCES-main-c-源文件列表-运行-Autotools-生成-configure依次执行以下命令：最终会生成：-configure-脚本-Makefile-in（模板，供-configure-生成最终的-Makefile）"><a href="#定义编译规则（由-Automake-处理）：bin-PROGRAMS-myapp-要生成的可执行文件myapp-SOURCES-main-c-源文件列表-运行-Autotools-生成-configure依次执行以下命令：最终会生成：-configure-脚本-Makefile-in（模板，供-configure-生成最终的-Makefile）" class="headerlink" title="定义编译规则（由 Automake 处理）：bin_PROGRAMS &#x3D; myapp        # 要生成的可执行文件myapp_SOURCES &#x3D; main.c      # 源文件列表###  运行 Autotools 生成 configure依次执行以下命令：最终会生成：- configure 脚本- Makefile.in（模板，供 configure 生成最终的 Makefile）"></a>定义编译规则（由 Automake 处理）：<br>bin_PROGRAMS &#x3D; myapp        # 要生成的可执行文件<br>myapp_SOURCES &#x3D; main.c      # 源文件列表<br>###  <strong>运行 Autotools 生成 <code>configure</code></strong><br>依次执行以下命令：<br><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">aclocal                  <span class="comment"># 生成 `aclocal.m4`（宏集合）</span></span><br><span class="line">autoconf                 <span class="comment"># 根据 `configure.ac` 生成 `configure` 脚本</span></span><br><span class="line">automake --add-missing   <span class="comment"># 生成 `Makefile.in` 和其他辅助文件</span></span><br></pre></td></tr></table></figure><br>最终会生成：<br>- <code>configure</code> 脚本<br>- <code>Makefile.in</code>（模板，供 <code>configure</code> 生成最终的 <code>Makefile</code>）</h2><h3 id="编译项目"><a href="#编译项目" class="headerlink" title="编译项目:"></a><strong>编译项目:</strong></h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">./configure <span class="comment"># 用户可以通过 `./configure --options` 定制编译参数。</span></span><br><span class="line">make</span><br><span class="line"><span class="built_in">sudo</span> make install</span><br></pre></td></tr></table></figure>
+
+
+<h1 id="其他linux常用调式命令"><a href="#其他linux常用调式命令" class="headerlink" title="其他linux常用调式命令"></a>其他linux常用调式命令</h1><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">查看该动态库的符号</span></span><br><span class="line">nm -D libprefetchus.so | grep -i &quot;U &quot; | head -20</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">查看某动态链接库导出的函数</span></span><br><span class="line">nm -D libprefetchus.so | grep -E &quot;(das_prefetchus|T )&quot;</span><br><span class="line">nm -D libprefetchus.so | grep das_prefetchus</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://mmc223564-cmd.github.io">Ziqi Liu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://mmc223564-cmd.github.io/2025/10/21/Make/">https://mmc223564-cmd.github.io/2025/10/21/Make/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://mmc223564-cmd.github.io" target="_blank">DavLiu / 知识库</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Make/">Make</a><a class="post-meta__tags" href="/tags/CMake/">CMake</a><a class="post-meta__tags" href="/tags/%E7%BC%96%E8%AF%91/">编译</a><a class="post-meta__tags" href="/tags/%E6%9E%84%E5%BB%BA%E7%B3%BB%E7%BB%9F/">构建系统</a></div><div class="post-share"><div class="social-share" data-image="/img/%E5%A4%B4%E5%83%8F.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2025/10/21/Linux/" title="Linux系统管理与运维"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Linux系统管理与运维</div></div><div class="info-2"><div class="info-item-1">Linux系统管理本文档记录Linux系统管理与运维相关知识。 </div></div></div></a><a class="pagination-related" href="/2025/10/21/Fio/" title="存储测试与Trace工具"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">存储测试与Trace工具</div></div><div class="info-2"><div class="info-item-1">测试与TraceFIO测试FIO参数解析numjobs（Jobs） 定义：numjobs 指定运行的 作业（job）数量，每个作业是一个独立的 I&#x2F;O 工作负载。FIO 会为每个作业创建一个独立的进程或线程（具体取决于 thread 设置）。  thread 定义：thread 控制 FIO 是否使用 线程（而非进程）来运行作业。 你的配置：thread&#x3D;1 表示 FIO 为每个作业创建一个 线程，而不是独立的进程。    iodepth（I&#x2F;O Depth） 定义：iodepth 指定每个作业的 I&#x2F;O 队列深度，即同时提交到存储设备的未完成 I&#x2F;O 请求数。  fio输出子文件 _lat.log 的参数含义:           runtime 测试运行时间（秒） 设置为更大值（如 60） 增加测试时长，生成更多日志   log_avg_msec 日志平均时间窗口（毫秒） 设置为更小值（如 1000） 增加日志分辨率，但文件大小增加   read_iolog 重放的 trace 文件 选择更大的 trace 文件 增加 I&#x2F;O 操作数量，延长测试时长   Trace汇总：</div></div></div></a></nav></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Ziqi Liu</span></div><div class="footer_custom_text">感谢访问！</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.5"></script><script src="/js/main.js?v=5.5.5"></script><div class="js-pjax"></div><script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; document.querySelectorAll('pre code.language-mermaid').forEach((code) => { const host = document.createElement('div'); host.className = 'mermaid'; host.textContent = code.textContent; code.closest('figure, pre').replaceWith(host); }); mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.5.5"></script></div></div></body></html>
